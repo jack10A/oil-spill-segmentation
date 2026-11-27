@@ -1,0 +1,132 @@
+{
+  "palette_rgb": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      255,
+      255
+    ],
+    [
+      255,
+      0,
+      0
+    ],
+    [
+      153,
+      76,
+      0
+    ],
+    [
+      0,
+      153,
+      0
+    ]
+  ],
+  "class_names": [
+    "Sea surface",
+    "Oil spill",
+    "Look-alike",
+    "Ships",
+    "Land"
+  ],
+  "train": {
+    "split": "train",
+    "num_images": 1002,
+    "image_sizes": [
+      {
+        "width": 1250,
+        "height": 650,
+        "count": 1002
+      }
+    ],
+    "mask_modes": {
+      "RGB": 1002
+    },
+    "mask_size_mismatches": [],
+    "num_mask_size_mismatches": 0,
+    "class_pixel_counts": {
+      "sea": 716886932,
+      "oil": 8192020,
+      "lookalike": 45832926,
+      "ships": 346855,
+      "land": 42866267
+    },
+    "class_pixel_fractions": {
+      "sea": 0.8805612553354829,
+      "oil": 0.010062361430984185,
+      "lookalike": 0.05629716075541225,
+      "ships": 0.0004260463688008598,
+      "land": 0.05265317610931982
+    },
+    "images_containing_class": {
+      "sea": 995,
+      "oil": 791,
+      "lookalike": 441,
+      "ships": 334,
+      "land": 236
+    },
+    "color_match_min": 1.0,
+    "color_match_mean": 1.0,
+    "worst_color_matches": [],
+    "image_stats_sample": 120,
+    "mean_rgb_01": [
+      0.5089505724284428,
+      0.5089505724284428,
+      0.5089505724284428
+    ],
+    "std_rgb_01": [
+      0.24615680398375486,
+      0.24615680398375486,
+      0.24615680398375486
+    ]
+  },
+  "test": {
+    "split": "test",
+    "num_images": 110,
+    "image_sizes": [
+      {
+        "width": 1250,
+        "height": 650,
+        "count": 110
+      }
+    ],
+    "mask_modes": {
+      "RGB": 110
+    },
+    "mask_size_mismatches": [],
+    "num_mask_size_mismatches": 0,
+    "class_pixel_counts": {
+      "sea": 80898343,
+      "oil": 955614,
+      "lookalike": 4632632,
+      "ships": 11030,
+      "land": 2877381
+    },
+    "class_pixel_fractions": {
+      "sea": 0.9051562853146853,
+      "oil": 0.010692184615384615,
+      "lookalike": 0.051833644755244754,
+      "ships": 0.00012341258741258742,
+      "land": 0.03219447272727273
+    },
+    "images_containing_class": {
+      "sea": 110,
+      "oil": 88,
+      "lookalike": 55,
+      "ships": 35,
+      "land": 29
+    },
+    "color_match_min": 0.9998104615384615,
+    "color_match_mean": 0.9999962293706294,
+    "worst_color_matches": [],
+    "image_stats_sample": 0,
+    "mean_rgb_01": null,
+    "std_rgb_01": null
+  },
+  "num_train_official": 1002,
+  "num_test_official": 110
+}

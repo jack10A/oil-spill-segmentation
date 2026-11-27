@@ -1,0 +1,58 @@
+{
+  "samples": [
+    {
+      "id": "img_0025",
+      "image": "img_0025.png",
+      "mask": "img_0025_mask.png",
+      "note": "best oil-spill Dice (mIoU 0.958 \u00b7 oil Dice 0.958)"
+    },
+    {
+      "id": "img_0008",
+      "image": "img_0008.png",
+      "mask": "img_0008_mask.png",
+      "note": "best oil-spill Dice (mIoU 0.629 \u00b7 oil Dice 0.942 \u00b7 ships Dice 0.000)"
+    },
+    {
+      "id": "img_0001",
+      "image": "img_0001.png",
+      "mask": "img_0001_mask.png",
+      "note": "median example (mIoU 0.591 \u00b7 oil Dice 0.658 \u00b7 ships Dice 0.453)"
+    },
+    {
+      "id": "img_0013",
+      "image": "img_0013.png",
+      "mask": "img_0013_mask.png",
+      "note": "median example (mIoU 0.573 \u00b7 oil Dice 0.373 \u00b7 look-alike Dice 0.777 \u00b7 ships Dice 0.226)"
+    },
+    {
+      "id": "img_0033",
+      "image": "img_0033.png",
+      "mask": "img_0033_mask.png",
+      "note": "median example (mIoU 0.600 \u00b7 oil Dice 0.799 \u00b7 look-alike Dice 0.000)"
+    },
+    {
+      "id": "img_0005",
+      "image": "img_0005.png",
+      "mask": "img_0005_mask.png",
+      "note": "missed/small ships (mIoU 0.447 \u00b7 oil Dice 0.883 \u00b7 look-alike Dice 0.000 \u00b7 ships Dice 0.000)"
+    },
+    {
+      "id": "img_0016",
+      "image": "img_0016.png",
+      "mask": "img_0016_mask.png",
+      "note": "missed/small ships (mIoU 0.486 \u00b7 oil Dice 0.675 \u00b7 ships Dice 0.000)"
+    },
+    {
+      "id": "img_0053",
+      "image": "img_0053.png",
+      "mask": "img_0053_mask.png",
+      "note": "worst overall mIoU (mIoU 0.225 \u00b7 oil Dice 0.651 \u00b7 look-alike Dice 0.000 \u00b7 ships Dice 0.000)"
+    },
+    {
+      "id": "img_0002",
+      "image": "img_0002.png",
+      "mask": "img_0002_mask.png",
+      "note": "worst oil-spill Dice (mIoU 0.442 \u00b7 oil Dice 0.000 \u00b7 look-alike Dice 0.446 \u00b7 ships Dice 0.000)"
+    }
+  ]
+}

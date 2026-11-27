@@ -1,0 +1,24 @@
+# ---- Large training artifacts (checkpoints + predictions, ~591 MB) ----
+oilspill_runs/experiments/
+
+# ---- Local tooling and scratch files ----
+tools/
+temp/
+tunnel.log
+public_link.txt
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ---- Streamlit secrets ----
+.streamlit/secrets.toml
+
+# ---- OS ----
+Thumbs.db
+.DS_Store
+
+# ---- Course material (not redistributed) ----
+Assignment_2_Oil_Spill_Semantic_Segmentation.pdf
