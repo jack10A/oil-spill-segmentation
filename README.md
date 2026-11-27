@@ -53,6 +53,24 @@ Open `http://localhost:8501`. The sidebar auto-detects checkpoints under
 `oilspill_runs/experiments/*/best.pt`; the **Analyze Image** page can run inference on the
 built-in samples without uploading anything.
 
+## Public demo (Streamlit Community Cloud)
+
+The app runs in "cloud mode" when no local checkpoints are present: it lists all five
+experiments and downloads the selected `best.pt` from the GitHub Release `artifacts-v1` on
+first use (cached afterwards). U-Net is the default because it is the fastest on CPU.
+
+To deploy:
+
+1. Sign in at <https://share.streamlit.io> with the GitHub account `jack10A`.
+2. **Create app** → "Deploy a public app from GitHub".
+3. Set repository `jack10A/oil-spill-segmentation`, branch `main`,
+   main file path `local/streamlit_app.py`, and Python **3.12**.
+4. Deploy. The first build installs `requirements.txt` (CPU wheels for torch).
+
+The resulting URL is permanent (`https://<name>.streamlit.app`). Free apps sleep after
+inactivity and wake on the next visit; the model cache is cleared when the container restarts,
+so the first prediction after a wake re-downloads the selected checkpoint.
+
 ## Reproduce training
 
 1. Upload `kaggle/oil_spill_training.ipynb` to Kaggle.
@@ -65,8 +83,10 @@ Details and troubleshooting are in `kaggle/README.md`.
 ## Artifacts note
 
 The five `best.pt` checkpoints (~591 MB in total; each file exceeds GitHub's 100 MB limit) are
-intentionally not committed. Inference works after extracting the Kaggle artifacts zip into
-`oilspill_runs/experiments/`.
+not committed. They are published as assets of the
+[`artifacts-v1` release](https://github.com/jack10A/oil-spill-segmentation/releases/tag/artifacts-v1)
+and downloaded on demand by the GUI. For local inference you can either use the hosted demo or
+extract the Kaggle artifacts zip into `oilspill_runs/experiments/`.
 
 ## Citation / data
 

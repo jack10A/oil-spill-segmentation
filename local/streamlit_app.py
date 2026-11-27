@@ -18,8 +18,11 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
+import shutil
 import sys
 import tempfile
+import urllib.request
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -219,6 +222,23 @@ TMP_ROOT = Path(tempfile.gettempdir()) / "oilspill_studio"
 TMP_ROOT.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
+# Cloud mode: trained checkpoints are too large for the repository, so they are
+# published as GitHub Release assets and downloaded on first use.
+# ---------------------------------------------------------------------------
+REPO_SLUG = "jack10A/oil-spill-segmentation"
+RELEASE_TAG = "artifacts-v1"
+CLOUD_MODELS: Dict[str, str] = {
+    exp: f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}/{exp}.pt"
+    for exp in ALL_EXPERIMENTS
+}
+CLOUD_CACHE = TMP_ROOT / "cloud_models"
+CLOUD_PATHS = {str(CLOUD_CACHE / f"{exp}.pt"): exp for exp in ALL_EXPERIMENTS}
+# OILSPILL_FORCE_CLOUD=1 reproduces the hosted environment locally (used for testing).
+CLOUD_ONLY = os.environ.get("OILSPILL_FORCE_CLOUD") == "1"
+IS_CLOUD = CLOUD_ONLY or not any((ROOT / "oilspill_runs" / "experiments").glob("*/best.pt"))
+_DEFAULT_EXP = "unet_ce_dice" if IS_CLOUD else ALL_EXPERIMENTS[-1]
+
+# ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
 
@@ -233,11 +253,29 @@ def resolve_device(choice: str) -> str:
     return choice
 
 
+def download_checkpoint(experiment_name: str) -> Path:
+    """Download a release asset once and cache it on disk."""
+    url = CLOUD_MODELS[experiment_name]
+    CLOUD_CACHE.mkdir(parents=True, exist_ok=True)
+    dest = CLOUD_CACHE / f"{experiment_name}.pt"
+    if dest.exists() and dest.stat().st_size > 0:
+        return dest
+    part = dest.with_suffix(".part")
+    with st.spinner(f"Downloading {experiment_name} weights (first use only)…"):
+        with urllib.request.urlopen(url, timeout=300) as resp, open(part, "wb") as fh:
+            shutil.copyfileobj(resp, fh)
+    part.replace(dest)
+    return dest
+
+
 @st.cache_resource(show_spinner=False)
 def load_model_cached(checkpoint_path: str, experiment_name: str, device_str: str):
     """Load a checkpoint once and cache it for the session."""
     exp = get_experiment(experiment_name)
-    ckpt = safe_torch_load(Path(checkpoint_path), map_location="cpu")
+    path = Path(checkpoint_path)
+    if not path.exists() and experiment_name in CLOUD_MODELS:
+        path = download_checkpoint(experiment_name)
+    ckpt = safe_torch_load(path, map_location="cpu")
     state = ckpt.get("model", ckpt) if isinstance(ckpt, dict) else ckpt
     model = build_model(exp, pretrained=False)
     model.load_state_dict(state)
@@ -250,15 +288,21 @@ def load_model_cached(checkpoint_path: str, experiment_name: str, device_str: st
 
 def discover_checkpoints(root: Optional[Path]) -> List[Tuple[str, Path]]:
     found: List[Tuple[str, Path]] = []
-    if root is None or not root.exists():
-        return found
-    for p in sorted(root.rglob("best.pt")):
-        found.append((p.parent.name, p))
-    # Fall back to last.pt only if no best.pt was found
-    if not found:
-        for p in sorted(root.rglob("last.pt")):
+    if root is not None and root.exists() and not CLOUD_ONLY:
+        for p in sorted(root.rglob("best.pt")):
             found.append((p.parent.name, p))
+        # Fall back to last.pt only if no best.pt was found
+        if not found:
+            for p in sorted(root.rglob("last.pt")):
+                found.append((p.parent.name, p))
+    if not found and IS_CLOUD:
+        order = sorted(CLOUD_MODELS, key=lambda e: (e != "unet_ce_dice", e))
+        found = [(exp, CLOUD_CACHE / f"{exp}.pt") for exp in order]
     return found
+
+
+def experiment_for_path(path: Path) -> Optional[str]:
+    return CLOUD_PATHS.get(str(path)) or infer_experiment(path)
 
 
 def infer_experiment(ckpt: Path) -> Optional[str]:
@@ -445,7 +489,7 @@ def active_model():
     device = st.session_state.get("_device", "cpu")
     if not ckpt or not exp_name:
         return None
-    if not Path(ckpt).exists():
+    if not Path(ckpt).exists() and exp_name not in CLOUD_MODELS:
         return None
     return load_model_cached(ckpt, exp_name, device)
 
@@ -473,7 +517,7 @@ def sidebar_model_config():
     st.markdown('<div class="side-title">Model</div>', unsafe_allow_html=True)
 
     if "exp_name" not in st.session_state:
-        st.session_state["exp_name"] = ALL_EXPERIMENTS[-1]
+        st.session_state["exp_name"] = _DEFAULT_EXP
     if "artifacts_dir" not in st.session_state and DEFAULT_ARTIFACTS_DIR.exists():
         st.session_state["artifacts_dir"] = str(DEFAULT_ARTIFACTS_DIR)
 
@@ -483,7 +527,7 @@ def sidebar_model_config():
     def _sync_exp_from_choice():
         raw = st.session_state.get("ckpt_choice")
         if raw:
-            inferred = infer_experiment(Path(raw))
+            inferred = experiment_for_path(Path(raw))
             if inferred:
                 st.session_state["exp_name"] = inferred
 
@@ -505,7 +549,12 @@ def sidebar_model_config():
 
     if source == "Auto-discover":
         if found:
-            labels = {str(p): f"{exp}  ·  {p.stat().st_size / 1e6:.0f} MB" for exp, p in found}
+            labels: Dict[str, str] = {}
+            for exp, p in found:
+                if p.exists():
+                    labels[str(p)] = f"{exp}  ·  {p.stat().st_size / 1e6:.0f} MB"
+                else:
+                    labels[str(p)] = f"{exp}  ·  cloud download"
             paths = [str(p) for _, p in found]
             chosen = st.selectbox(
                 "Checkpoint",
@@ -515,7 +564,9 @@ def sidebar_model_config():
                 on_change=_sync_exp_from_choice,
             )
             ckpt_path = Path(chosen)
-            auto_exp = infer_experiment(ckpt_path)
+            auto_exp = experiment_for_path(ckpt_path)
+            if IS_CLOUD:
+                st.caption("Cloud demo: weights stream from GitHub Releases on first use.")
         else:
             st.caption("No `best.pt` found. Enter the extracted runs folder above, or use Manual path.")
     elif source == "Manual path":
@@ -778,7 +829,7 @@ def page_analyze() -> None:
                     num_classes=NUM_CLASSES,
                     tile_size=tile,
                     stride=stride,
-                    batch_size=int(exp.get("val_batch_size", 8)),
+                    batch_size=min(int(exp.get("val_batch_size", 8)), 2) if IS_CLOUD else int(exp.get("val_batch_size", 8)),
                     device=device,
                     amp=(device.type == "cuda"),
                 )
@@ -990,7 +1041,7 @@ def page_batch() -> None:
                     num_classes=NUM_CLASSES,
                     tile_size=tile,
                     stride=stride,
-                    batch_size=int(exp.get("val_batch_size", 8)),
+                    batch_size=min(int(exp.get("val_batch_size", 8)), 2) if IS_CLOUD else int(exp.get("val_batch_size", 8)),
                     device=device,
                     amp=(device.type == "cuda"),
                 )

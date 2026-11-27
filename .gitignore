@@ -1,9 +1,15 @@
 # ---- Large training artifacts (checkpoints + predictions, ~591 MB) ----
-oilspill_runs/experiments/
+# Keep the small metadata (histories, metrics, curves) but not the weights.
+oilspill_runs/experiments/*/best.pt
+oilspill_runs/experiments/*/last.pt
+oilspill_runs/experiments/*/predictions_test/
+oilspill_runs/experiments/*/predictions_test_color/
+oilspill_runs/experiments/*/qualitative/
 
 # ---- Local tooling and scratch files ----
 tools/
 temp/
+release_assets/
 tunnel.log
 public_link.txt
 
